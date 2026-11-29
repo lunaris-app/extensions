@@ -255,11 +255,11 @@
     "kinds": [
       "manga"
     ],
-    "version": "1.0.0",
+    "version": "1.0.1",
     "site": "https://niyaniya.moe",
     "content": "nsfw",
     "script": "niyaniya/niyaniya.js",
-    "sha256": "1391fd8991aed2d3158ed0c92ff66d6fd2660a777cc498c36432740ba7114a73"
+    "sha256": "3073b84a5be9aeb0ec129b50b28889916705a54231a47b0e7ab34c853a15bcda"
   },
   {
     "id": "omegascans",

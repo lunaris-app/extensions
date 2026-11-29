@@ -64,7 +64,7 @@ extension({
     name: "NiyaNiya",
     lang: "en",
     kinds: ["manga"],
-    version: "1.0.0",
+    version: "1.0.1",
     api: 2,
     content: "nsfw",
     site: BASE,
@@ -74,8 +74,11 @@ extension({
     const q = query.trim();
     // Browsing a source searches for nothing: the site then lists the newest galleries.
     const params = [q && `s=${encodeURIComponent(q)}`, page > 1 && `page=${page}`].filter(Boolean);
+    // The page also loads the next page ahead, so match this page's answer only.
+    const answer =
+      page > 1 ? new RegExp(`/books\\?.*\\bpage=${page}(&|$)`) : /\/books(\?(?!.*\bpage=)|$)/;
     /** @type {{ entries?: { id: number, key: string, title: string, thumbnail?: { path: string } }[] }} */
-    const data = load(`/browse?${params.join("&")}`, /\/books(\?|$)/);
+    const data = load(`/browse?${params.join("&")}`, answer);
     return (data.entries ?? []).map((g) => ({
       title: g.title,
       url: `${BASE}/g/${g.id}/${g.key}`,
