@@ -36,11 +36,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.3.0",
+    "version": "1.3.1",
     "site": "https://comix.to",
     "content": "mixed",
     "script": "comix/comix.js",
-    "sha256": "4aa07cd1d293b7d0cd78083101d5a67b5b00cf884672b40cf5d365ee5da6d577"
+    "sha256": "890af3b26c669b295368d2fe59682dd13357efc618be8926d8dfe5ad392d9067"
   },
   {
     "id": "demonic-scans",
@@ -255,11 +255,11 @@
     "kinds": [
       "manga"
     ],
-    "version": "1.0.0",
+    "version": "1.0.1",
     "site": "https://niyaniya.moe",
     "content": "nsfw",
     "script": "niyaniya/niyaniya.js",
-    "sha256": "1391fd8991aed2d3158ed0c92ff66d6fd2660a777cc498c36432740ba7114a73"
+    "sha256": "3073b84a5be9aeb0ec129b50b28889916705a54231a47b0e7ab34c853a15bcda"
   },
   {
     "id": "omegascans",

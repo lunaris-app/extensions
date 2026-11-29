@@ -3,6 +3,9 @@
 // request and the chapter answers come back encrypted. Search reads the page's own (plain)
 // list answer, details the JSON the title page embeds, chapters the rendered list, and
 // pages the image URLs the reader keeps in its React props.
+// After a few API calls with no mouse or keys, the site holds them behind a "security
+// check" until someone passes it, so every render() is a verify one: Lunaris shows the
+// window and the page's calls carry on once the user passes.
 
 const BASE = "https://comix.to";
 
@@ -43,6 +46,9 @@ function until(cond, what) {
       clearTimeout(timer);
     };
     const check = () => {
+      // The site's security check is up and the user may be solving it: leave the time
+      // limit to Lunaris.
+      if (document.querySelector(".wafcap")) clearTimeout(timer);
       const v = cond();
       if (v) {
         stop();
@@ -61,7 +67,13 @@ async function listAnswer(wait, page) {
   const responses = /** @type {any} */ (window).__lunaris.responses;
   const res = await wait(
     () =>
-      responses.find((r) => r.url.includes("/api/v1/manga?") && r.url.includes(`page=${page}&`)),
+      responses.find(
+        (r) =>
+          r.url.includes("/api/v1/manga?") &&
+          r.url.includes(`page=${page}&`) &&
+          // Asked for the security check; the site asks again once the user passes it.
+          !r.text.includes('"captcha_required"'),
+      ),
     "the results",
   );
   return res.text;
@@ -183,7 +195,7 @@ extension({
     name: "Comix",
     lang: "en",
     kinds: ["manga", "manhwa", "manhua"],
-    version: "1.3.0",
+    version: "1.3.1",
     api: 2,
     content: "mixed",
     site: BASE,
@@ -195,6 +207,7 @@ extension({
     const params = q ? `q=${encodeURIComponent(q)}&sort=relevance:desc` : "sort=views_7d:desc";
     const text = render(`${BASE}/browse?${params}&page=${page}`, {
       script: `(${listAnswer})(${until}, ${page})`,
+      verify: true,
     });
     /** @type {{ result?: { items: { title: string, url: string, type?: string, poster?: { medium?: string } }[] } }} */
     const data = JSON.parse(text);
@@ -213,7 +226,9 @@ extension({
 
   chapters(url) {
     /** @type {{ href: string, ch: string, name: string, group: string, time: string }[]} */
-    const rows = JSON.parse(render(BASE + pathOf(url), { script: `(${allChapters})(${until})` }));
+    const rows = JSON.parse(
+      render(BASE + pathOf(url), { script: `(${allChapters})(${until})`, verify: true }),
+    );
     const seen = new Set();
     return rows
       .filter((r) => r.href && !seen.has(r.href) && seen.add(r.href))
@@ -255,7 +270,9 @@ extension({
 
   pages(url) {
     /** @type {string[]} */
-    const images = JSON.parse(render(BASE + pathOf(url), { script: `(${readerPages})(${until})` }));
+    const images = JSON.parse(
+      render(BASE + pathOf(url), { script: `(${readerPages})(${until})`, verify: true }),
+    );
     if (!images.length) throw new Error("Comix: this chapter has no pages");
     return images;
   },
