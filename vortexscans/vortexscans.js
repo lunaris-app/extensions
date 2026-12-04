@@ -22,30 +22,46 @@ function slugsOf(url) {
 
 /** @typedef {{ id: number, slug: string, postTitle: string, featuredImage?: string, seriesType?: string, author?: string | null }} Post */
 
+/**
+ * A page of the site's series query.
+ * @param {string} params
+ * @param {number} page
+ * @returns {Item[]}
+ */
+function list(params, page) {
+  /** @type {{ posts: Post[] }} */
+  const res = get(`/query?${params}&page=${page}&perPage=${PER_PAGE}`);
+  return res.posts.map((p) => ({
+    title: p.postTitle,
+    url: `${BASE}/series/${p.slug}`,
+    cover: p.featuredImage,
+    kind: /** @type {Kind} */ (p.seriesType?.toLowerCase()),
+    author: p.author ?? undefined,
+  }));
+}
+
 extension({
   info: {
     id: "vortexscans",
     name: "Vortex Scans",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.0.0",
+    version: "1.1.0",
     api: 1,
     content: "sfw",
     site: BASE,
   },
 
   search(query, page) {
-    /** @type {{ posts: Post[] }} */
-    const res = get(
-      `/query?searchTerm=${encodeURIComponent(query.trim())}&page=${page}&perPage=${PER_PAGE}`,
-    );
-    return res.posts.map((p) => ({
-      title: p.postTitle,
-      url: `${BASE}/series/${p.slug}`,
-      cover: p.featuredImage,
-      kind: /** @type {Kind} */ (p.seriesType?.toLowerCase()),
-      author: p.author ?? undefined,
-    }));
+    return list(`searchTerm=${encodeURIComponent(query.trim())}`, page);
+  },
+
+  popular(page) {
+    return list("orderBy=totalViews&orderDirection=desc", page);
+  },
+
+  latest(page) {
+    return list("orderBy=lastChapterAddedAt&orderDirection=desc", page);
   },
 
   chapters(url) {

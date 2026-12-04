@@ -189,13 +189,39 @@ async function readerPages(wait) {
 /** @param {Named[] | undefined} list */
 const titles = (list) => (list ?? []).map((x) => x.title);
 
+const POPULAR = "sort=views_7d:desc";
+
+/**
+ * A page of the browse list, filtered and sorted by params.
+ * @param {string} params @param {number} page @returns {Item[]}
+ */
+function list(params, page) {
+  const text = render(`${BASE}/browse?${params}&page=${page}`, {
+    script: `(${listAnswer})(${until}, ${page})`,
+    verify: true,
+  });
+  /** @type {{ result?: { items: { title: string, url: string, type?: string, poster?: { medium?: string } }[] } }} */
+  const data = JSON.parse(text);
+  if (!data.result) throw new Error("Comix: the site's answer changed");
+  return data.result.items.map((m) => {
+    // Covers come as site paths ("/images/covers/…") now, sometimes as full URLs.
+    const cover = m.poster?.medium;
+    return {
+      title: m.title,
+      url: BASE + m.url,
+      cover: cover && !/^https?:/.test(cover) ? BASE + cover : cover,
+      kind: /** @type {Kind} */ (m.type),
+    };
+  });
+}
+
 extension({
   info: {
     id: "comix",
     name: "Comix",
     lang: "en",
     kinds: ["manga", "manhwa", "manhua"],
-    version: "1.3.1",
+    version: "1.4.0",
     api: 2,
     content: "mixed",
     site: BASE,
@@ -203,25 +229,16 @@ extension({
 
   search(query, page) {
     const q = query.trim();
-    // Browsing a source searches for nothing: list this week's most read instead.
-    const params = q ? `q=${encodeURIComponent(q)}&sort=relevance:desc` : "sort=views_7d:desc";
-    const text = render(`${BASE}/browse?${params}&page=${page}`, {
-      script: `(${listAnswer})(${until}, ${page})`,
-      verify: true,
-    });
-    /** @type {{ result?: { items: { title: string, url: string, type?: string, poster?: { medium?: string } }[] } }} */
-    const data = JSON.parse(text);
-    if (!data.result) throw new Error("Comix: the site's answer changed");
-    return data.result.items.map((m) => {
-      // Covers come as site paths ("/images/covers/…") now, sometimes as full URLs.
-      const cover = m.poster?.medium;
-      return {
-        title: m.title,
-        url: BASE + m.url,
-        cover: cover && !/^https?:/.test(cover) ? BASE + cover : cover,
-        kind: /** @type {Kind} */ (m.type),
-      };
-    });
+    // An empty search (older Lunaris browsing a source) lists this week's most read.
+    return list(q ? `q=${encodeURIComponent(q)}&sort=relevance:desc` : POPULAR, page);
+  },
+
+  popular(page) {
+    return list(POPULAR, page);
+  },
+
+  latest(page) {
+    return list("sort=chapter_updated_at:desc", page);
   },
 
   chapters(url) {

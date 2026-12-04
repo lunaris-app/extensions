@@ -54,13 +54,24 @@ const labelled = (page, label) =>
     .match(new RegExp(`<span>${label}</span>\\s*</div>\\s*<div[^>]*>\\s*([^<]*?)\\s*</div>`))?.[1]
     ?.trim();
 
+/** A title card in a poster grid (the series page, the home page). @param {Node} b */
+function card(b) {
+  const a = b.select("a[href]")[0];
+  return {
+    title: a?.attr("title") || b.attr("title"),
+    url: abs(a?.attr("href") ?? ""),
+    cover: bgImage(b.select("[style*=background-image]")[0]?.attr("style") ?? ""),
+    kind: /** @type {Kind} */ (b.select("span.capitalize")[0]?.text().trim().toLowerCase()),
+  };
+}
+
 extension({
   info: {
     id: "erisscans",
     name: "Eris Scans",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.0.0",
+    version: "1.1.0",
     api: 1,
     content: "mixed",
     site: BASE,
@@ -74,15 +85,29 @@ extension({
       .select("#searched_series_page > button")
       // The card's title holds the English and the original-language name.
       .filter((b) => b.attr("title").toLowerCase().includes(q));
-    return matches.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((b) => {
-      const a = b.select("a[href]")[0];
-      return {
-        title: a?.attr("title") || b.attr("title"),
-        url: abs(a?.attr("href") ?? ""),
-        cover: bgImage(b.select("[style*=background-image]")[0]?.attr("style") ?? ""),
-        kind: /** @type {Kind} */ (b.select("span.capitalize")[0]?.text().trim().toLowerCase()),
-      };
-    });
+    return matches.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(card);
+  },
+
+  popular(page) {
+    // shortcut: the home page's six trending titles are the site's only ranking, page if it gains a full list
+    if (page > 1) return [];
+    return html(get(`${BASE}/`))
+      .select(".poster-grid > button")
+      .map(card);
+  },
+
+  latest(page) {
+    // shortcut: /latest/ lists every title newest first (about 3.5 MB, 15 s to load), so page 1
+    // is all of it, use the site's paging if it gains one
+    if (page > 1) return [];
+    return html(get(`${BASE}/latest/`))
+      .select(".latest-poster > a[style]")
+      .map((a) => ({
+        title: a.attr("title"),
+        url: abs(a.attr("href")),
+        cover: bgImage(a.attr("style")),
+        kind: /** @type {Kind} */ (a.select("span.capitalize")[0]?.text().trim().toLowerCase()),
+      }));
   },
 
   chapters(url) {

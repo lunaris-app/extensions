@@ -26,6 +26,19 @@ const asset = (path) => (path.startsWith("http") ? path : `${BASE}/${path}`);
 /** @param {{ name: string }[] | undefined} list */
 const names = (list) => (list ?? []).map((x) => x.name);
 
+/** A page of the series list as search results. @param {string} params @param {number} page */
+function series(params, page) {
+  /** @type {{ data: { title: string, slug: string, cover?: string, user?: { name: string } }[], meta: { last_page: number } }} */
+  const res = api(`/series?page=${page}&per_page=24&${params}`);
+  if (page > res.meta.last_page) return [];
+  return res.data.map((s) => ({
+    title: s.title,
+    url: `${BASE}/series/${s.slug}`,
+    cover: s.cover ? asset(s.cover) : undefined,
+    author: s.user?.name,
+  }));
+}
+
 // Runs inside the page (render's script), not in the extension.
 /** Resolves with the chapter's HTML once the reader shows it; waits while the user verifies. */
 function chapterText() {
@@ -58,23 +71,23 @@ extension({
     name: "Fenrir Realm",
     lang: "en",
     kinds: ["novel"],
-    version: "1.1.1",
+    version: "1.2.0",
     api: 2,
     content: "sfw",
     site: BASE,
   },
 
   search(query, page) {
-    const q = encodeURIComponent(query.trim());
-    /** @type {{ data: { title: string, slug: string, cover?: string, user?: { name: string } }[], meta: { last_page: number } }} */
-    const res = api(`/series?page=${page}&per_page=24&search=${q}&sort=popular`);
-    if (page > res.meta.last_page) return [];
-    return res.data.map((s) => ({
-      title: s.title,
-      url: `${BASE}/series/${s.slug}`,
-      cover: s.cover ? asset(s.cover) : undefined,
-      author: s.user?.name,
-    }));
+    return series(`search=${encodeURIComponent(query.trim())}&sort=popular`, page);
+  },
+
+  popular(page) {
+    return series("sort=popular", page);
+  },
+
+  latest(page) {
+    // The site's "latest" sort is newest series; "updated" is newest chapter.
+    return series("sort=updated", page);
   },
 
   chapters(url) {

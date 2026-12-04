@@ -20,23 +20,19 @@ function slugOf(url) {
 /** @param {string | null | undefined} path */
 const abs = (path) => (!path ? undefined : /^https?:/.test(path) ? path : BASE + path);
 
-extension({
-  info: {
-    id: "keroscans",
-    name: "KeroScans",
-    lang: "en",
-    kinds: ["manga", "manhwa", "manhua"],
-    version: "1.1.0",
-    api: 1,
-    content: "mixed",
-    site: BASE,
-  },
-
-  search(query, n) {
-    const q = query.trim();
-    // Browsing a source searches for nothing: list the whole catalogue instead.
-    const doc = page(q ? `/search?q=${encodeURIComponent(q)}&page=${n}` : `/series?page=${n}`);
-    return doc.querySelectorAll("article[data-series-id]").flatMap((card) => {
+/**
+ * The title cards of a search or catalogue page.
+ * @param {string} path
+ * @returns {Item[]}
+ */
+function cards(path) {
+  const res = fetch(BASE + path);
+  // Lists answer 404 past their last page.
+  if (res.status === 404) return [];
+  if (res.status !== 200) throw new Error(`KeroScans: HTTP ${res.status}`);
+  return html(res.text)
+    .querySelectorAll("article[data-series-id]")
+    .flatMap((card) => {
       const a = card.querySelector('a[href^="/series/comic/"]');
       if (!a) return [];
       // The card's first badge is its type: Manga, Manhwa or Manhua.
@@ -50,6 +46,32 @@ extension({
         },
       ];
     });
+}
+
+extension({
+  info: {
+    id: "keroscans",
+    name: "KeroScans",
+    lang: "en",
+    kinds: ["manga", "manhwa", "manhua"],
+    version: "1.2.0",
+    api: 1,
+    content: "mixed",
+    site: BASE,
+  },
+
+  search(query, n) {
+    const q = query.trim();
+    // Browsing a source searches for nothing: list the whole catalogue instead.
+    return cards(q ? `/search?q=${encodeURIComponent(q)}&page=${n}` : `/series?page=${n}`);
+  },
+
+  popular(n) {
+    return cards(`/series?sort=popular&page=${n}`);
+  },
+
+  latest(n) {
+    return cards(`/series?sort=latest&page=${n}`);
   },
 
   chapters(url) {

@@ -27,6 +27,26 @@ function chapterIdOf(url) {
   return m[1];
 }
 
+/**
+ * A page of the site's series list, comics and novels together.
+ * @param {string} filter
+ * @param {number} page
+ * @returns {Item[]}
+ */
+function list(filter, page) {
+  /** @type {{ data: { slug: string, title: string, cover_url?: string, type: string, author?: string | null }[], meta: { last_page: number } }} */
+  const res = get(`/series?${filter}&page=${page}&per_page=${PER_PAGE}`);
+  if (page > res.meta.last_page) return [];
+  return res.data.map((s) => ({
+    title: s.title,
+    url: `${BASE}/series/${s.slug}`,
+    // Older covers come as site paths.
+    cover: s.cover_url && !/^https?:/.test(s.cover_url) ? BASE + s.cover_url : s.cover_url,
+    kind: /** @type {Kind} */ (s.type === "novel" ? "novel" : "manhwa"),
+    author: s.author ?? undefined,
+  }));
+}
+
 /** @param {string} s */
 const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -36,7 +56,7 @@ extension({
     name: "Paradise Scans",
     lang: "en",
     kinds: ["manhwa", "novel"],
-    version: "1.0.1",
+    version: "1.1.0",
     api: 1,
     content: "mixed",
     site: BASE,
@@ -45,18 +65,16 @@ extension({
   search(query, page) {
     const q = query.trim();
     // Browsing a source searches for nothing: list the most viewed instead.
-    const filter = q ? `q=${encodeURIComponent(q)}` : "sort=views";
-    /** @type {{ data: { slug: string, title: string, cover_url?: string, type: string, author?: string | null }[], meta: { last_page: number } }} */
-    const res = get(`/series?${filter}&page=${page}&per_page=${PER_PAGE}`);
-    if (page > res.meta.last_page) return [];
-    return res.data.map((s) => ({
-      title: s.title,
-      url: `${BASE}/series/${s.slug}`,
-      // Older covers come as site paths.
-      cover: s.cover_url && !/^https?:/.test(s.cover_url) ? BASE + s.cover_url : s.cover_url,
-      kind: /** @type {Kind} */ (s.type === "novel" ? "novel" : "manhwa"),
-      author: s.author ?? undefined,
-    }));
+    return list(q ? `q=${encodeURIComponent(q)}` : "sort=views", page);
+  },
+
+  popular(page) {
+    return list("sort=views", page);
+  },
+
+  latest(page) {
+    // Newest chapter first, as the site's "New chapters" page sorts.
+    return list("sort=latest_chapter", page);
   },
 
   chapters(url) {

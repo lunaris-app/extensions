@@ -29,6 +29,7 @@ interface Info {
   settings?: Setting[];
 }
 
+// key: a letter, then letters, digits or _, up to 64 in all ("hd_images", not "hd-images").
 type Setting = { key: string; label: string } & (
   | { type: "toggle"; default: boolean }
   | { type: "select"; choices: { value: string; label: string }[]; default: string }
@@ -75,6 +76,11 @@ interface Extension {
   chapters(url: string): Item[];
   // Image URLs of the chapter, in reading order.
   pages(url: string): string[];
+  // Optional: the site's most read titles, shown in Browse before a search.
+  // page starts at 1. Return [] when there are no more results.
+  popular?(page: number): Item[];
+  // Optional: the most recently updated titles, likewise.
+  latest?(page: number): Item[];
   // Optional: more about a title's url from search, fetched when it's opened.
   details?(url: string): Details;
   // Novels: the chapter at url as HTML. Lunaris keeps only basic text tags

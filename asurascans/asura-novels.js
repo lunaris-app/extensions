@@ -17,30 +17,42 @@ function get(url) {
 /** @param {string | undefined} h */
 const plain = (h) => html((h ?? "").replace(/<\/p>|<br\s*\/?>/gi, "\n")).text();
 
+/** A page of novels, filtered or sorted by params ("key=value&…&"). @param {string} params @param {number} page */
+function list(params, page) {
+  const offset = (page - 1) * PER_PAGE;
+  /** @type {{ slug: string, title: string, cover_url: string, author: string }[]} */
+  const novels = get(`${API}?${params}limit=${PER_PAGE}&offset=${offset}`);
+  return novels.map((n) => ({
+    title: n.title,
+    url: `${API}/${n.slug}`,
+    cover: n.cover_url,
+    kind: /** @type {Kind} */ ("novel"),
+    author: n.author,
+  }));
+}
+
 extension({
   info: {
     id: "asura-novels",
     name: "Asura Scans Novels",
     lang: "en",
     kinds: ["novel"],
-    version: "1.3.0",
+    version: "1.4.0",
     api: 1,
     content: "sfw",
     site: "https://asurascans.com/novels",
   },
 
   search(query, page) {
-    const offset = (page - 1) * PER_PAGE;
-    const q = query ? `search=${encodeURIComponent(query)}&` : "";
-    /** @type {{ slug: string, title: string, cover_url: string, author: string }[]} */
-    const novels = get(`${API}?${q}limit=${PER_PAGE}&offset=${offset}`);
-    return novels.map((n) => ({
-      title: n.title,
-      url: `${API}/${n.slug}`,
-      cover: n.cover_url,
-      kind: "novel",
-      author: n.author,
-    }));
+    return list(query ? `search=${encodeURIComponent(query)}&` : "", page);
+  },
+
+  popular(page) {
+    return list("sort=popular&", page);
+  },
+
+  latest(page) {
+    return list("sort=latest&", page);
   },
 
   chapters(url) {

@@ -20,13 +20,32 @@ function slugsOf(url) {
   return { series: m[1], chapter: m[2] };
 }
 
+/**
+ * A page of the site's comics query.
+ * @param {string} query
+ * @param {"total_views" | "latest"} orderBy
+ * @param {number} page
+ * @returns {Item[]}
+ */
+function list(query, orderBy, page) {
+  /** @type {{ data: { title: string, series_slug: string, thumbnail: string }[] }} */
+  const res = get(
+    `/query?query_string=${encodeURIComponent(query)}&series_type=Comic&order=desc&orderBy=${orderBy}&page=${page}&perPage=${PER_PAGE}`,
+  );
+  return res.data.map((s) => ({
+    title: s.title,
+    url: `${BASE}/series/${s.series_slug}`,
+    cover: s.thumbnail,
+  }));
+}
+
 extension({
   info: {
     id: "omegascans",
     name: "Omega Scans",
     lang: "en",
     kinds: ["manhwa"],
-    version: "1.0.0",
+    version: "1.1.0",
     api: 1,
     content: "nsfw",
     site: BASE,
@@ -34,15 +53,16 @@ extension({
 
   search(query, page) {
     // Browsing a source searches for nothing: list the most viewed instead.
-    /** @type {{ data: { title: string, series_slug: string, thumbnail: string }[] }} */
-    const res = get(
-      `/query?query_string=${encodeURIComponent(query.trim())}&series_type=Comic&order=desc&orderBy=total_views&page=${page}&perPage=${PER_PAGE}`,
-    );
-    return res.data.map((s) => ({
-      title: s.title,
-      url: `${BASE}/series/${s.series_slug}`,
-      cover: s.thumbnail,
-    }));
+    return list(query.trim(), "total_views", page);
+  },
+
+  popular(page) {
+    return list("", "total_views", page);
+  },
+
+  latest(page) {
+    // "latest" orders by newest chapter, as the site's own latest updates do.
+    return list("", "latest", page);
   },
 
   chapters(url) {

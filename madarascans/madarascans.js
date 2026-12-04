@@ -21,6 +21,22 @@ function dateOf(text) {
   return `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
 }
 
+/** The title cards of a list page, or [] past the last one. @param {string} path */
+function list(path) {
+  const res = fetch(BASE + path);
+  // WordPress answers 404 past the last page.
+  if (res.status === 404) return [];
+  if (res.status !== 200) throw new Error(`Madara Scans: HTTP ${res.status}`);
+  return html(res.text)
+    .select(".bs .bsx a")
+    .map((a) => ({
+      title: a.attr("title") || a.select(".tt")[0]?.text() || "",
+      url: a.attr("href"),
+      cover: a.select("img")[0]?.attr("src"),
+      kind: /** @type {Kind} */ (a.select(".colored")[0]?.text().toLowerCase()),
+    }));
+}
+
 /** The "Status", "Author"… rows of the info box. @param {Node} doc */
 function infoRows(doc) {
   /** @type {Record<string, string>} */
@@ -39,7 +55,7 @@ extension({
     name: "Madara Scans",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.0.0",
+    version: "1.1.0",
     api: 1,
     content: "sfw",
     site: BASE,
@@ -47,22 +63,18 @@ extension({
 
   search(query, page) {
     const q = query.trim();
-    // Browsing a source searches for nothing: list the most popular instead.
-    const path = q
-      ? `${page > 1 ? `/page/${page}` : ""}/?s=${encodeURIComponent(q)}`
-      : `/series/?page=${page}&order=popular`;
-    const res = fetch(BASE + path);
-    // WordPress answers 404 past the last page.
-    if (res.status === 404) return [];
-    if (res.status !== 200) throw new Error(`Madara Scans: HTTP ${res.status}`);
-    return html(res.text)
-      .select(".bs .bsx a")
-      .map((a) => ({
-        title: a.attr("title") || a.select(".tt")[0]?.text() || "",
-        url: a.attr("href"),
-        cover: a.select("img")[0]?.attr("src"),
-        kind: /** @type {Kind} */ (a.select(".colored")[0]?.text().toLowerCase()),
-      }));
+    // Older apps browse a source by searching for nothing: list the most popular instead.
+    if (!q) return list(`/series/?page=${page}&order=popular`);
+    return list(`${page > 1 ? `/page/${page}` : ""}/?s=${encodeURIComponent(q)}`);
+  },
+
+  popular(page) {
+    return list(`/series/?page=${page}&order=popular`);
+  },
+
+  // "Update" in the site's own sort; "latest" there means newly added.
+  latest(page) {
+    return list(`/series/?page=${page}&order=update`);
   },
 
   chapters(url) {

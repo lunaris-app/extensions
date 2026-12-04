@@ -30,6 +30,24 @@ const searchWord = (q) =>
 /** @param {string} s */
 const stripTags = (s) => s.replace(/<[^>]*>/g, "").trim();
 
+/** A page of one of the site's /manga-list/<name> listings. @param {string} name @param {number} page */
+function list(name, page) {
+  const res = fetch(`${BASE}/manga-list/${name}?page=${page}`);
+  // The site answers 404 past the last page.
+  if (res.status === 404) return [];
+  if (res.status !== 200) throw new Error(`${NAME}: HTTP ${res.status}`);
+  return html(res.text)
+    .select(".list-comic-item-wrap")
+    .map((item) => {
+      const a = item.select("h3 a")[0];
+      return {
+        title: a?.text() ?? "",
+        url: a?.attr("href") ?? "",
+        cover: item.select("img")[0]?.attr("src"),
+      };
+    });
+}
+
 /** A `var name = [...]` array from the reader page. @param {string} page @param {string} name */
 function jsArray(page, name) {
   const m = page.match(new RegExp(`var ${name}\\s*=\\s*(\\[[^\\]]*\\])`));
@@ -43,7 +61,7 @@ extension({
     name: NAME,
     lang: "en",
     kinds: ["manga", "manhwa", "manhua"],
-    version: "1.1.0",
+    version: "1.2.0",
     api: 1,
     content: "mixed",
     site: BASE,
@@ -51,19 +69,8 @@ extension({
 
   search(query, page) {
     const q = searchWord(query);
-    if (!q) {
-      // Browsing a source searches for nothing: list the hot titles instead.
-      return html(get(`${BASE}/manga-list/hot-manga?page=${page}`))
-        .select(".list-comic-item-wrap")
-        .map((item) => {
-          const a = item.select("h3 a")[0];
-          return {
-            title: a?.text() ?? "",
-            url: a?.attr("href") ?? "",
-            cover: item.select("img")[0]?.attr("src"),
-          };
-        });
-    }
+    // Older apps browse a source by searching for nothing: list the hot titles instead.
+    if (!q) return list("hot-manga", page);
     // shortcut: the quick search returns one page of results, switch to
     // /search/story/<word>?page=n once its markup has been checked.
     if (page > 1) return [];
@@ -75,6 +82,14 @@ extension({
       cover: r.thumb,
       author: r.author ? stripTags(r.author) : undefined,
     }));
+  },
+
+  popular(page) {
+    return list("hot-manga", page);
+  },
+
+  latest(page) {
+    return list("latest-manga", page);
   },
 
   chapters(url) {

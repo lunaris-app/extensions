@@ -6,11 +6,11 @@
     "kinds": [
       "novel"
     ],
-    "version": "1.3.0",
+    "version": "1.4.0",
     "site": "https://asurascans.com/novels",
     "content": "sfw",
     "script": "asurascans/asura-novels.js",
-    "sha256": "965092e5595a735ea2c59133234ff3a0c7c8376fcfdff7bad13a810d0e18c6d9"
+    "sha256": "53f58247a613930046e445e2f94f6a098bbb03252d0ee37c78850d73aad5c8bf"
   },
   {
     "id": "asura-scans",
@@ -21,11 +21,11 @@
       "manhua",
       "manga"
     ],
-    "version": "1.6.0",
+    "version": "1.7.0",
     "site": "https://asurascans.com",
     "content": "sfw",
     "script": "asurascans/asura-scans.js",
-    "sha256": "c3123a08c4e1eb3df69efcc32695f0df2564a489943eb95b74e00fceaab8a3ed"
+    "sha256": "db83e9485ca82707300da1a3e2e625aeee5494fb7242f626862c9f2f1a79e2f8"
   },
   {
     "id": "comix",
@@ -36,11 +36,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.3.1",
+    "version": "1.4.0",
     "site": "https://comix.to",
     "content": "mixed",
     "script": "comix/comix.js",
-    "sha256": "890af3b26c669b295368d2fe59682dd13357efc618be8926d8dfe5ad392d9067"
+    "sha256": "2bb41b7da77908cdba1ea308b7a599134a39eb4aa81cacd5c9293380a85a6beb"
   },
   {
     "id": "demonic-scans",
@@ -51,11 +51,11 @@
       "manhua",
       "manga"
     ],
-    "version": "1.2.0",
+    "version": "1.3.0",
     "site": "https://demonicscans.org",
     "content": "mixed",
     "script": "demonicscans/demonic-scans.js",
-    "sha256": "d50035513bb69c7bce412a56036bdb958f4260c55792d6cb7a179b06eeb4cfe6"
+    "sha256": "f4e1b0e7fc7d0152959a28192adb65e4ba17684f873e443a45dc81a112091f13"
   },
   {
     "id": "erisscans",
@@ -66,11 +66,11 @@
       "manhua",
       "manga"
     ],
-    "version": "1.0.0",
+    "version": "1.1.0",
     "site": "https://erisscans.com",
     "content": "mixed",
     "script": "erisscans/erisscans.js",
-    "sha256": "04d12a1176892f5b9e55625a2a00387a3a655bd685e5d98abcfe0f9cc6233540"
+    "sha256": "5bf919a9be8b54023d6e4032977c83b916a2d43d3134fb3b29b1bf012379ab09"
   },
   {
     "id": "fenrirealm",
@@ -79,11 +79,11 @@
     "kinds": [
       "novel"
     ],
-    "version": "1.1.1",
+    "version": "1.2.0",
     "site": "https://fenrirealm.com",
     "content": "sfw",
     "script": "fenrirealm/fenrirealm.js",
-    "sha256": "402a8415d9454858e8d4e9986536e0e999b4f3d07511658f8e79c4fdb59fd4b3"
+    "sha256": "35eba2b5302b693b0c691a41d0e47ecc70a3496b9b8f9c820d440ebf5cc38af2"
   },
   {
     "id": "flame-comics",
@@ -94,11 +94,11 @@
       "manhua",
       "manga"
     ],
-    "version": "1.1.0",
+    "version": "1.2.0",
     "site": "https://flamecomics.xyz",
     "content": "sfw",
     "script": "flamecomics/flame-comics.js",
-    "sha256": "d6e2a08e9671ebe48b97dcd989af896be41072a9d1216885cd4af8d7f202a8dc"
+    "sha256": "46928fd57da466803f15565c7e1d2b6466bb51d72a0934f858ae55d2e517506f"
   },
   {
     "id": "hentainexus",
@@ -107,11 +107,11 @@
     "kinds": [
       "manga"
     ],
-    "version": "1.0.0",
+    "version": "1.1.0",
     "site": "https://hentainexus.com",
     "content": "nsfw",
     "script": "hentainexus/hentainexus.js",
-    "sha256": "e55098f884c1c62e6263ace6516af27f5a8abd10c2b3f7d77c1d9228bdc0a2f5"
+    "sha256": "cd74fd70e7c2025f8046a119aab0802672bf7b9b5d2a40d93345aa0336c2069e"
   },
   {
     "id": "hiperdex",
@@ -122,11 +122,11 @@
       "manhua",
       "manga"
     ],
-    "version": "1.1.0",
+    "version": "1.2.0",
     "site": "https://hiperdex.com",
     "content": "nsfw",
     "script": "hiperdex/hiperdex.js",
-    "sha256": "fbceebfe7f6cdfdf2991486095aea00ee702b290e3510c3491489cc21c7434dc"
+    "sha256": "caf1c9176e8ff092b008b990f766d05423b615c25d1d64c8e261f25fda89fc57"
   },
   {
     "id": "keroscans",
@@ -137,11 +137,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.1.0",
+    "version": "1.2.0",
     "site": "https://keroscans.net",
     "content": "mixed",
     "script": "keroscans/keroscans.js",
-    "sha256": "d7e5b9b3b56eff2723167f7ca1e828a1bc44a48a752cb3ef0940eb32c45db91d"
+    "sha256": "d5b7042bbf6ed7c92c47ecff63cce4564b364c1dd0792555ce0ad49af542509c"
   },
   {
     "id": "madarascans",
@@ -152,11 +152,11 @@
       "manhua",
       "manga"
     ],
-    "version": "1.0.0",
+    "version": "1.1.0",
     "site": "https://madarascans.net",
     "content": "sfw",
     "script": "madarascans/madarascans.js",
-    "sha256": "f57e5b2bb4172f13cb29a5ce7dddd80dfd6d0a9f56d2d3e1dfad7966f6c6c6f5"
+    "sha256": "1afbc7ea5082b3f49bc55ad43f6ee471f11dac1a7df3c488dac380f7ed750923"
   },
   {
     "id": "mangadex",
@@ -167,11 +167,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.1.0",
+    "version": "1.2.0",
     "site": "https://mangadex.org",
     "content": "mixed",
     "script": "mangadex/mangadex.js",
-    "sha256": "a3a2ede885fc0c27098b205fe08a294a638d34e33b055b396f6b8e34c9a03e8d"
+    "sha256": "4f99b0dd20e31499907775a7e799ce948c967da6fe907a0adaf34c468e1ebda4"
   },
   {
     "id": "mangafire",
@@ -182,11 +182,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.2.0",
+    "version": "1.3.0",
     "site": "https://mangafire.to",
     "content": "mixed",
     "script": "mangafire/mangafire.js",
-    "sha256": "d216c10e3cd70da614663c7df21d29cd2c6e62ed41c5468fd985808581074f2b"
+    "sha256": "a01ac1cfec0bf7aa49d03af39202ea99764077b00e062ea46f317cb47520aaba"
   },
   {
     "id": "mangak",
@@ -197,11 +197,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.2.0",
+    "version": "1.3.0",
     "site": "https://mangak.io",
     "content": "mixed",
     "script": "mangak/mangak.js",
-    "sha256": "b67fd5216a789397322bfe4624fb71d4f3318312debb674831b97e6af4c82995"
+    "sha256": "fb2a3b5ec63b57b85a7f8200bd734e983630411504fd637236c78d35ab56ab40"
   },
   {
     "id": "mangakakalot",
@@ -212,11 +212,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.1.0",
+    "version": "1.2.0",
     "site": "https://www.mangakakalot.art",
     "content": "mixed",
     "script": "mangakakalot/mangakakalot.js",
-    "sha256": "10548ca716f2f250f30fd7f3c4deb2b30d48c115e540f2fcfb0f3e146a44db21"
+    "sha256": "a4af83a5ae2c9b4b73676fbfca64d83953929fbfc86ee905bbaaa61dfa7e049b"
   },
   {
     "id": "manganato",
@@ -227,11 +227,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.1.0",
+    "version": "1.2.0",
     "site": "https://www.manganato.gg",
     "content": "mixed",
     "script": "manganato/manganato.js",
-    "sha256": "8d9a763ce5f84965a381047831a757157b5078b3395eb09716f564f639bee6f6"
+    "sha256": "d81009cd360a7be7a21dee256bd001d113278d7a6f4ddddeed31ff1d5951aeca"
   },
   {
     "id": "manhwatoon",
@@ -242,11 +242,11 @@
       "manhua",
       "manga"
     ],
-    "version": "1.0.1",
+    "version": "1.1.0",
     "site": "https://www.manhwatoon.com",
     "content": "nsfw",
     "script": "manhwatoon/manhwatoon.js",
-    "sha256": "92d3f787c1cd94e16399b522b76bc3da0e61137145369754a00a63270d3d3034"
+    "sha256": "56063206c8556c8d75b1495b00fc5753d999f59110080842555c4147a4532215"
   },
   {
     "id": "niyaniya",
@@ -255,11 +255,11 @@
     "kinds": [
       "manga"
     ],
-    "version": "1.0.1",
+    "version": "1.1.0",
     "site": "https://niyaniya.moe",
     "content": "nsfw",
     "script": "niyaniya/niyaniya.js",
-    "sha256": "3073b84a5be9aeb0ec129b50b28889916705a54231a47b0e7ab34c853a15bcda"
+    "sha256": "270c881eafc8705c65a68d449c680d255a20678915e3b58c1700b0874d2071b1"
   },
   {
     "id": "omegascans",
@@ -268,11 +268,11 @@
     "kinds": [
       "manhwa"
     ],
-    "version": "1.0.0",
+    "version": "1.1.0",
     "site": "https://omegascans.org",
     "content": "nsfw",
     "script": "omegascans/omegascans.js",
-    "sha256": "d5883d7a59c1c7b1e20ff7c4a28fa70dd25c05c1e1401ed1682d89ae26d9c98e"
+    "sha256": "1cb427c722853b0a20e3f5eea72eaba0856783caf341f4648b73421b1260a113"
   },
   {
     "id": "paradisescans",
@@ -282,11 +282,11 @@
       "manhwa",
       "novel"
     ],
-    "version": "1.0.1",
+    "version": "1.1.0",
     "site": "https://paradisescans.com",
     "content": "mixed",
     "script": "paradisescans/paradisescans.js",
-    "sha256": "a45b2898c33af8cd8d076913b6a36754bca880b0db095a4bccd4c135789a1d99"
+    "sha256": "e79171bd82f17b48981dcf742a1fdd7d89c3d1947085257cafce5eeb8cd2b496"
   },
   {
     "id": "vortexscans",
@@ -297,10 +297,10 @@
       "manhua",
       "manga"
     ],
-    "version": "1.0.0",
+    "version": "1.1.0",
     "site": "https://vortexscans.org",
     "content": "sfw",
     "script": "vortexscans/vortexscans.js",
-    "sha256": "f4856ddfa0955a0dbc9c27c11ea57bd3b13377e6b6ef0e951fb0fac7ebb01def"
+    "sha256": "bf5d4faa5525ae164f52d424229e6cce9990821346dd3be0f31271ad340f757c"
   }
 ]

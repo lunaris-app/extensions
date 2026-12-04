@@ -31,13 +31,29 @@ function fromAgo(text) {
 const filterLinks = (doc, param) =>
   doc.querySelectorAll(`a[href*="${param}="]`).map((a) => a.text());
 
+/** A page of the site's search grid. @param {string} params its query, e.g. "sort=popular" @param {number} n */
+function grid(params, n) {
+  // Title links in the result grid; the navbar has none.
+  const sel = 'a[href^="/manga/"]:has(img)';
+  // Or the "No results found" note, past the last page.
+  const doc = page(`/search?${params}&page=${n}`, `${sel}, .opacity-30 + p.font-medium`);
+  return doc.querySelectorAll(sel).map((a) => {
+    const img = a.querySelector("img");
+    return {
+      title: img?.getAttribute("alt") ?? a.text(),
+      url: abs(a.attr("href")),
+      cover: img?.attr("src"),
+    };
+  });
+}
+
 extension({
   info: {
     id: "hiperdex",
     name: "HiperDEX",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.1.0",
+    version: "1.2.0",
     api: 2,
     content: "nsfw",
     site: BASE,
@@ -45,20 +61,17 @@ extension({
 
   search(query, n) {
     const q = query.trim();
-    // Browsing a source searches for nothing: list the most popular titles instead.
-    const params = q ? `q=${encodeURIComponent(q)}` : "sort=popular";
-    // Title links in the result grid; the navbar has none.
-    const sel = 'a[href^="/manga/"]:has(img)';
-    // Or the "No results found" note, past the last page.
-    const doc = page(`/search?${params}&page=${n}`, `${sel}, .opacity-30 + p.font-medium`);
-    return doc.querySelectorAll(sel).map((a) => {
-      const img = a.querySelector("img");
-      return {
-        title: img?.getAttribute("alt") ?? a.text(),
-        url: abs(a.attr("href")),
-        cover: img?.attr("src"),
-      };
-    });
+    // Older apps browse a source by searching for nothing: list the most popular titles instead.
+    return grid(q ? `q=${encodeURIComponent(q)}` : "sort=popular", n);
+  },
+
+  popular(n) {
+    return grid("sort=popular", n);
+  },
+
+  // The search page's "Recently Updated" sort.
+  latest(n) {
+    return grid("sort=recent", n);
   },
 
   chapters(url) {
