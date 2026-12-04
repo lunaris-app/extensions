@@ -29,6 +29,7 @@ interface Info {
   settings?: Setting[];
 }
 
+// key: a letter, then letters, digits or _, up to 64 in all ("hd_images", not "hd-images").
 type Setting = { key: string; label: string } & (
   | { type: "toggle"; default: boolean }
   | { type: "select"; choices: { value: string; label: string }[]; default: string }
