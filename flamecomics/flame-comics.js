@@ -19,13 +19,24 @@ function pageProps(url) {
   return JSON.parse(m[1]).props.pageProps;
 }
 
+// The /browse and /latest pages list novels too, under novel_id.
+/** @param {{ series_id?: number, title: string, cover: string }[]} series */
+const titles = (series) =>
+  series
+    .filter((s) => s.series_id)
+    .map((s) => ({
+      title: s.title,
+      url: `${BASE}/series/${s.series_id}`,
+      cover: `${CDN}/${s.series_id}/${s.cover}`,
+    }));
+
 extension({
   info: {
     id: "flame-comics",
     name: "Flame Comics",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.1.0",
+    version: "1.2.0",
     api: 1,
     content: "sfw",
     site: BASE,
@@ -44,6 +55,21 @@ extension({
         url: `${BASE}/series/${s.id}`,
         cover: `${CDN}/${s.id}/${s.image}`,
       }));
+  },
+
+  popular(page) {
+    // shortcut: /browse and /latest each list every title on one page (~170), page by slices if they grow into the thousands
+    if (page > 1) return [];
+    /** @type {{ series_id?: number, title: string, cover: string, popularityRank?: number }[]} */
+    const series = pageProps(`${BASE}/browse`).series;
+    // Rank 1 is the most popular, as the browse page's "Popular" sort orders them.
+    return titles(series.sort((a, b) => (a.popularityRank ?? 1e9) - (b.popularityRank ?? 1e9)));
+  },
+
+  latest(page) {
+    if (page > 1) return [];
+    // Already newest first.
+    return titles(pageProps(`${BASE}/latest`).allSeries);
   },
 
   chapters(url) {

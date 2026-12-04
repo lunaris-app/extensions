@@ -17,13 +17,26 @@ function abs(src) {
   return url.replace(/ /g, "%20");
 }
 
+/** A title's cover link on the listing pages. @param {Node} a */
+const card = (a) => ({
+  title: a.attr("title"),
+  url: abs(a.attr("href")),
+  cover: abs(a.select("img")[0]?.attr("src") ?? ""),
+});
+
+/** The most viewed titles, as the site's advanced search sorts them. @param {number} page */
+const popular = (page) =>
+  get(`${BASE}/advanced.php?list=${page}&status=all&orderby=VIEWS%20DESC`)
+    .select(".advanced-element > a")
+    .map(card);
+
 extension({
   info: {
     id: "demonic-scans",
     name: "Demonic Scans",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.2.0",
+    version: "1.3.0",
     api: 1,
     content: "mixed",
     site: BASE,
@@ -32,15 +45,7 @@ extension({
   search(query, page) {
     const q = query.trim();
     // Browsing a source searches for nothing: list the most read titles instead.
-    if (!q) {
-      return get(`${BASE}/advanced.php?list=${page}&status=all&orderby=VIEWS%20DESC`)
-        .select(".advanced-element > a")
-        .map((a) => ({
-          title: a.attr("title"),
-          url: abs(a.attr("href")),
-          cover: abs(a.select("img")[0]?.attr("src") ?? ""),
-        }));
-    }
+    if (!q) return popular(page);
     // shortcut: search.php returns one short unpaged list (the site's live search), use advanced.php if it gains a name filter
     if (page > 1) return [];
     const doc = get(`${BASE}/search.php?manga=${encodeURIComponent(q)}`);
@@ -49,6 +54,14 @@ extension({
       url: abs(a.attr("href")),
       cover: abs(a.select("img")[0]?.attr("src") ?? ""),
     }));
+  },
+
+  popular,
+
+  latest(page) {
+    return get(`${BASE}/lastupdates.php?list=${page}`)
+      .select(".updates-element .thumb > a")
+      .map(card);
   },
 
   chapters(url) {

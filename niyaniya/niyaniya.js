@@ -55,6 +55,28 @@ function load(path, pattern, verify = false) {
   return JSON.parse(render(BASE + path, { script, verify }));
 }
 
+/**
+ * A page of galleries from one of the site's lists, as search results.
+ * @param {string} path the list's page @param {string} api the API path that page reads
+ * @param {number} page @param {string} [query]
+ */
+function galleries(path, api, page, query = "") {
+  const params = [query && `s=${encodeURIComponent(query)}`, page > 1 && `page=${page}`].filter(
+    Boolean,
+  );
+  // The page also loads the next page ahead, so match this page's answer only.
+  const answer = new RegExp(
+    page > 1 ? `${api}\\?.*\\bpage=${page}(&|$)` : `${api}(\\?(?!.*\\bpage=)|$)`,
+  );
+  /** @type {{ entries?: { id: number, key: string, title: string, thumbnail?: { path: string } }[] }} */
+  const data = load(`${path}?${params.join("&")}`, answer);
+  return (data.entries ?? []).map((g) => ({
+    title: g.title,
+    url: `${BASE}/g/${g.id}/${g.key}`,
+    cover: g.thumbnail?.path,
+  }));
+}
+
 /** Schale's tag groups (namespace numbers) that read as tags. */
 const TAG_GROUPS = [0, 3, 8, 9, 10, 12];
 
@@ -64,26 +86,25 @@ extension({
     name: "NiyaNiya",
     lang: "en",
     kinds: ["manga"],
-    version: "1.0.1",
+    version: "1.1.0",
     api: 2,
     content: "nsfw",
     site: BASE,
   },
 
   search(query, page) {
-    const q = query.trim();
-    // Browsing a source searches for nothing: the site then lists the newest galleries.
-    const params = [q && `s=${encodeURIComponent(q)}`, page > 1 && `page=${page}`].filter(Boolean);
-    // The page also loads the next page ahead, so match this page's answer only.
-    const answer =
-      page > 1 ? new RegExp(`/books\\?.*\\bpage=${page}(&|$)`) : /\/books(\?(?!.*\bpage=)|$)/;
-    /** @type {{ entries?: { id: number, key: string, title: string, thumbnail?: { path: string } }[] }} */
-    const data = load(`/browse?${params.join("&")}`, answer);
-    return (data.entries ?? []).map((g) => ({
-      title: g.title,
-      url: `${BASE}/g/${g.id}/${g.key}`,
-      cover: g.thumbnail?.path,
-    }));
+    return galleries("/browse", "/books", page, query.trim());
+  },
+
+  popular(page) {
+    // shortcut: the API keeps 1000 titles (25 pages of 40) and answers past them with an
+    // error the page can't read, so stop at 25; read the end from the answer if it changes
+    return page > 25 ? [] : galleries("/popular", "/books/popular", page);
+  },
+
+  latest(page) {
+    // With no search the site lists the newest galleries.
+    return galleries("/browse", "/books", page);
   },
 
   chapters(url) {

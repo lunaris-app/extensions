@@ -20,30 +20,42 @@ function get(url) {
   return body.data ?? body;
 }
 
+/** A page of /series, filtered or sorted by params ("key=value&…&"). @param {string} params @param {number} page */
+function list(params, page) {
+  const offset = (page - 1) * PER_PAGE;
+  /** @type {{ slug: string, title: string, cover: string, type: string, author: string }[]} */
+  const series = get(`${API}/series?${params}limit=${PER_PAGE}&offset=${offset}`);
+  return series.map((s) => ({
+    title: s.title,
+    url: `${API}/series/${s.slug}/chapters`,
+    cover: s.cover,
+    kind: /** @type {Kind} */ (s.type),
+    author: s.author,
+  }));
+}
+
 extension({
   info: {
     id: "asura-scans",
     name: "Asura Scans",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.6.0",
+    version: "1.7.0",
     api: 1,
     content: "sfw",
     site: "https://asurascans.com",
   },
 
   search(query, page) {
-    const offset = (page - 1) * PER_PAGE;
-    const q = query ? `search=${encodeURIComponent(query)}&` : "";
-    /** @type {{ slug: string, title: string, cover: string, type: string, author: string }[]} */
-    const series = get(`${API}/series?${q}limit=${PER_PAGE}&offset=${offset}`);
-    return series.map((s) => ({
-      title: s.title,
-      url: `${API}/series/${s.slug}/chapters`,
-      cover: s.cover,
-      kind: /** @type {Kind} */ (s.type),
-      author: s.author,
-    }));
+    return list(query ? `search=${encodeURIComponent(query)}&` : "", page);
+  },
+
+  popular(page) {
+    return list("sort=popular&order=desc&", page);
+  },
+
+  latest(page) {
+    return list("sort=latest&order=desc&", page);
   },
 
   chapters(url) {

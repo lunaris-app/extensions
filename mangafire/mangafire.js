@@ -75,13 +75,35 @@ async function chapterPages(wait, id) {
   return JSON.parse(res.text).data.pages.map((/** @type {{ url: string }} */ p) => p.url);
 }
 
+const POPULAR = "sort=views_7d:desc";
+
+/**
+ * A page of the browse list, filtered and sorted by params.
+ * @param {string} params @param {number} n @returns {Item[]}
+ */
+function list(params, n) {
+  const sel = '.browse__results a[href^="/title/"]';
+  const doc = html(
+    render(`${BASE}/browse?${params}&page=${n}`, { waitFor: `${sel}, .browse__empty` }),
+  );
+  return doc.querySelectorAll(sel).map((a) => {
+    const img = a.querySelector("img");
+    return {
+      title: img?.attr("alt") || a.text(),
+      url: BASE + a.attr("href"),
+      cover: img?.attr("src"),
+      kind: /** @type {Kind} */ (a.querySelector("[data-type]")?.attr("data-type")),
+    };
+  });
+}
+
 extension({
   info: {
     id: "mangafire",
     name: "MangaFire",
     lang: "en",
     kinds: ["manga", "manhwa", "manhua"],
-    version: "1.2.0",
+    version: "1.3.0",
     api: 2,
     content: "mixed",
     site: BASE,
@@ -89,23 +111,16 @@ extension({
 
   search(query, n) {
     const q = query.trim();
-    // Browsing a source searches for nothing: list this week's most read instead.
-    const params = q
-      ? `keyword=${encodeURIComponent(q)}&sort=relevance:desc`
-      : "sort=views_7d:desc";
-    const sel = '.browse__results a[href^="/title/"]';
-    const doc = html(
-      render(`${BASE}/browse?${params}&page=${n}`, { waitFor: `${sel}, .browse__empty` }),
-    );
-    return doc.querySelectorAll(sel).map((a) => {
-      const img = a.querySelector("img");
-      return {
-        title: img?.attr("alt") || a.text(),
-        url: BASE + a.attr("href"),
-        cover: img?.attr("src"),
-        kind: /** @type {Kind} */ (a.querySelector("[data-type]")?.attr("data-type")),
-      };
-    });
+    // An empty search (older Lunaris browsing a source) lists this week's most read.
+    return list(q ? `keyword=${encodeURIComponent(q)}&sort=relevance:desc` : POPULAR, n);
+  },
+
+  popular(n) {
+    return list(POPULAR, n);
+  },
+
+  latest(n) {
+    return list("sort=chapter_updated_at:desc", n);
   },
 
   chapters(url) {

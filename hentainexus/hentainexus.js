@@ -72,6 +72,17 @@ function decode(encoded) {
   return JSON.parse(out);
 }
 
+/** The gallery cards on a list page, as search results. @param {string} url */
+function cards(url) {
+  return html(get(url))
+    .select(".column a[href^='/view/']")
+    .map((a) => ({
+      title: a.select(".card-header-title")[0]?.text() ?? "",
+      url: BASE + a.attr("href"),
+      cover: a.select(".card-image img")[0]?.attr("src"),
+    }));
+}
+
 /** @param {string} url */
 function galleryId(url) {
   const m = url.match(/\/(?:view|read)\/(\d+)/);
@@ -85,7 +96,7 @@ extension({
     name: "HentaiNexus",
     lang: "en",
     kinds: ["manga"],
-    version: "1.0.0",
+    version: "1.1.0",
     api: 1,
     content: "nsfw",
     site: BASE,
@@ -93,12 +104,16 @@ extension({
 
   search(query, page) {
     const q = encodeURIComponent(query.trim());
-    const doc = html(get(page > 1 ? `${BASE}/page/${page}?q=${q}` : `${BASE}/?q=${q}`));
-    return doc.select(".column a[href^='/view/']").map((a) => ({
-      title: a.select(".card-header-title")[0]?.text() ?? "",
-      url: BASE + a.attr("href"),
-      cover: a.select(".card-image img")[0]?.attr("src"),
-    }));
+    return cards(page > 1 ? `${BASE}/page/${page}?q=${q}` : `${BASE}/?q=${q}`);
+  },
+
+  popular(page) {
+    // shortcut: the site's popular list is one page of 30, add paging if it gets some
+    return page > 1 ? [] : cards(`${BASE}/explore/hot`);
+  },
+
+  latest(page) {
+    return cards(`${BASE}/page/${page}`);
   },
 
   chapters(url) {

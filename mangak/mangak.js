@@ -26,13 +26,29 @@ function names(list) {
   return (list ?? []).map((x) => x.name);
 }
 
+/**
+ * A page of the API's title search, filtered and sorted by params.
+ * @param {string} params @param {number} page @returns {Item[]}
+ */
+function list(params, page) {
+  // The API refuses pages past 500 (10,000 titles).
+  if (page > 500) return [];
+  /** @type {{ items: { id: string, slug: string, name: string, cover: string }[] }} */
+  const data = api(`/titles/search?${params}&page=${page}`);
+  return data.items.map((t) => ({
+    title: t.name,
+    url: `${BASE}/titles/${t.id}-${t.slug}`,
+    cover: t.cover,
+  }));
+}
+
 extension({
   info: {
     id: "mangak",
     name: "Mangak",
     lang: "en",
     kinds: ["manga", "manhwa", "manhua"],
-    version: "1.2.0",
+    version: "1.3.0",
     api: 1,
     content: "mixed",
     site: BASE,
@@ -41,15 +57,15 @@ extension({
   search(query, page) {
     const q = query.trim();
     // The API refuses an empty q; without one it lists titles, most viewed first.
-    /** @type {{ items: { id: string, slug: string, name: string, cover: string }[] }} */
-    const data = api(
-      `/titles/search?${q ? `q=${encodeURIComponent(q)}` : "sort=views"}&page=${page}`,
-    );
-    return data.items.map((t) => ({
-      title: t.name,
-      url: `${BASE}/titles/${t.id}-${t.slug}`,
-      cover: t.cover,
-    }));
+    return list(q ? `q=${encodeURIComponent(q)}` : "sort=views", page);
+  },
+
+  popular(page) {
+    return list("sort=views", page);
+  },
+
+  latest(page) {
+    return list("sort=latest", page);
   },
 
   chapters(url) {

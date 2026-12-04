@@ -46,39 +46,51 @@ function titlePath(url) {
   return `/manhwa/${m[1]}/`;
 }
 
+/** A page of the site's title search, sorted by m_orderby when given. @param {string} query @param {number} page @param {string} [orderby] */
+function list(query, page, orderby) {
+  const sort = orderby ? `&m_orderby=${orderby}` : "";
+  const prefix = page > 1 ? `/page/${page}` : "";
+  const res = fetch(`${BASE}${prefix}/?s=${encodeURIComponent(query)}&post_type=wp-manga${sort}`);
+  // WordPress answers 404 past the last page.
+  if (res.status === 404) return [];
+  if (res.status !== 200) throw new Error(`ManhwaToon: HTTP ${res.status}`);
+  return html(res.text)
+    .select("article.mt-card")
+    .map((card) => {
+      const link = card.select("h3 a")[0];
+      return {
+        title: link?.text() ?? "",
+        url: link?.attr("href") ?? "",
+        cover: card.select("a.mt-cover img")[0]?.attr("src"),
+      };
+    })
+    .filter((t) => t.url);
+}
+
 extension({
   info: {
     id: "manhwatoon",
     name: "ManhwaToon",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.0.1",
+    version: "1.1.0",
     api: 2,
     content: "nsfw",
     site: BASE,
   },
 
   search(query, page) {
-    // Browsing a source searches for nothing: list the most viewed instead.
-    const sort = query.trim() ? "" : "&m_orderby=views";
-    const prefix = page > 1 ? `/page/${page}` : "";
-    const res = fetch(
-      `${BASE}${prefix}/?s=${encodeURIComponent(query.trim())}&post_type=wp-manga${sort}`,
-    );
-    // WordPress answers 404 past the last page.
-    if (res.status === 404) return [];
-    if (res.status !== 200) throw new Error(`ManhwaToon: HTTP ${res.status}`);
-    return html(res.text)
-      .select("article.mt-card")
-      .map((card) => {
-        const link = card.select("h3 a")[0];
-        return {
-          title: link?.text() ?? "",
-          url: link?.attr("href") ?? "",
-          cover: card.select("a.mt-cover img")[0]?.attr("src"),
-        };
-      })
-      .filter((t) => t.url);
+    const q = query.trim();
+    // Older apps browse a source by searching for nothing: list the most viewed instead.
+    return list(q, page, q ? "" : "views");
+  },
+
+  popular(page) {
+    return list("", page, "views");
+  },
+
+  latest(page) {
+    return list("", page, "latest");
   },
 
   chapters(url) {

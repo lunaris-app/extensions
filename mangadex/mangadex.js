@@ -6,6 +6,7 @@ const API = "https://api.mangadex.org";
 const PER_PAGE = 20;
 // The API's own default ratings; pornographic titles stay out.
 const RATINGS = "contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica";
+const POPULAR = "order[followedCount]=desc";
 
 /** @param {string} path */
 function get(path) {
@@ -34,13 +35,42 @@ const idOf = (url) => {
   return m[1];
 };
 
+/**
+ * Titles with English chapters from /manga, as query picks them.
+ * @param {string} query @returns {Item[]}
+ */
+function titles(query) {
+  /** @type {{ data: { id: string, attributes: Record<string, any>, relationships: Rel[] }[] }} */
+  const res = get(
+    `/manga?${query}&${RATINGS}&availableTranslatedLanguage[]=en&includes[]=cover_art&includes[]=author`,
+  );
+  return res.data.map((m) => {
+    const cover = m.relationships.find((r) => r.type === "cover_art")?.attributes?.fileName;
+    return {
+      title: en(m.attributes.title),
+      url: `${API}/manga/${m.id}`,
+      cover: cover ? `https://uploads.mangadex.org/covers/${m.id}/${cover}.512.jpg` : undefined,
+      kind: kindOf(m.attributes.originalLanguage),
+      author: names(m.relationships, "author").join(", ") || undefined,
+    };
+  });
+}
+
+/** A page of titles, filtered and sorted by filter. @param {string} filter @param {number} page */
+function list(filter, page) {
+  const offset = (page - 1) * PER_PAGE;
+  // The API refuses offsets past 10,000.
+  if (offset >= 10000) return [];
+  return titles(`${filter}&limit=${PER_PAGE}&offset=${offset}`);
+}
+
 extension({
   info: {
     id: "mangadex",
     name: "MangaDex",
     lang: "en",
     kinds: ["manga", "manhwa", "manhua"],
-    version: "1.1.0",
+    version: "1.2.0",
     api: 1,
     content: "mixed",
     site: "https://mangadex.org",
@@ -48,27 +78,30 @@ extension({
 
   search(query, page) {
     const q = query.trim();
-    // Browsing a source searches for nothing: list the most followed instead.
-    const filter = q
-      ? `title=${encodeURIComponent(q)}&order[relevance]=desc`
-      : "order[followedCount]=desc";
-    const offset = (page - 1) * PER_PAGE;
-    // The API refuses offsets past 10,000.
+    // An empty search (older Lunaris browsing a source) lists the most followed.
+    return list(q ? `title=${encodeURIComponent(q)}&order[relevance]=desc` : POPULAR, page);
+  },
+
+  popular(page) {
+    return list(POPULAR, page);
+  },
+
+  // The titles of the newest English chapters: titles sort only by their newest chapter in
+  // any language. A title may show again on the next page.
+  latest(page) {
+    const offset = (page - 1) * 100;
     if (offset >= 10000) return [];
-    /** @type {{ data: { id: string, attributes: Record<string, any>, relationships: Rel[] }[] }} */
-    const res = get(
-      `/manga?${filter}&limit=${PER_PAGE}&offset=${offset}&${RATINGS}&availableTranslatedLanguage[]=en&includes[]=cover_art&includes[]=author`,
+    /** @type {{ data: { relationships: Rel[] }[] }} */
+    const feed = get(
+      `/chapter?translatedLanguage[]=en&order[readableAt]=desc&limit=100&offset=${offset}&${RATINGS}&includeFuturePublishAt=0&includeExternalUrl=0&includeEmptyPages=0`,
     );
-    return res.data.map((m) => {
-      const cover = m.relationships.find((r) => r.type === "cover_art")?.attributes?.fileName;
-      return {
-        title: en(m.attributes.title),
-        url: `${API}/manga/${m.id}`,
-        cover: cover ? `https://uploads.mangadex.org/covers/${m.id}/${cover}.512.jpg` : undefined,
-        kind: kindOf(m.attributes.originalLanguage),
-        author: names(m.relationships, "author").join(", ") || undefined,
-      };
-    });
+    const rels = feed.data.flatMap((c) => c.relationships.filter((r) => r.type === "manga"));
+    const ids = [...new Set(rels.map((r) => r.id))];
+    if (!ids.length) return [];
+    const found = new Map(
+      titles(`${ids.map((id) => `ids[]=${id}`).join("&")}&limit=100`).map((t) => [idOf(t.url), t]),
+    );
+    return ids.flatMap((id) => found.get(id) ?? []);
   },
 
   chapters(url) {
