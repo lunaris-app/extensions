@@ -36,11 +36,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.4.0",
-    "site": "https://comix.to",
+    "version": "1.4.1",
+    "site": "https://comix.li",
     "content": "mixed",
     "script": "comix/comix.js",
-    "sha256": "2bb41b7da77908cdba1ea308b7a599134a39eb4aa81cacd5c9293380a85a6beb"
+    "sha256": "6febde872a9f59be52752394d9e3e7827a8d9cdd7a329d8f28ca6469aeb427cc"
   },
   {
     "id": "demonic-scans",

@@ -7,7 +7,7 @@
 // check" until someone passes it, so every render() is a verify one: Lunaris shows the
 // window and the page's calls carry on once the user passes.
 
-const BASE = "https://comix.to";
+const BASE = "https://comix.li";
 
 /** @param {string} url */
 const pathOf = (url) => url.replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, "");
@@ -221,7 +221,7 @@ extension({
     name: "Comix",
     lang: "en",
     kinds: ["manga", "manhwa", "manhua"],
-    version: "1.4.0",
+    version: "1.4.1",
     api: 2,
     content: "mixed",
     site: BASE,
