@@ -7,7 +7,7 @@ the project. Lunaris lists it under **Extensions > Available**, so there's nothi
 | ------------------ | ------------------------------------------------------ | --------------------- | --------------------------------------------------------------------------------------------------- |
 | Asura Scans        | [asurascans.com](https://asurascans.com)               | manhwa, manhua, manga |                                                                                                     |
 | Asura Scans Novels | [asurascans.com/novels](https://asurascans.com/novels) | novel                 |                                                                                                     |
-| Comix              | [comix.to](https://comix.to)                           | manga, manhwa, manhua | Uses `render` (API 2): the site signs and encrypts its API calls, and may ask for a security check  |
+| Comix              | [comix.li](https://comix.li)                           | manga, manhwa, manhua | Uses `render` (API 2): the site signs and encrypts its API calls, and may ask for a security check  |
 | Demonic Scans      | [demonicscans.org](https://demonicscans.org)           | manhwa, manhua, manga | Some adult titles                                                                                   |
 | Eris Scans         | [erisscans.com](https://erisscans.com)                 | manhwa, manhua, manga | Some adult titles; search loads the whole catalogue; locked chapters are left out                   |
 | Fenrir Realm       | [fenrirealm.com](https://fenrirealm.com)               | novel                 | Chapter text needs a "confirm you're human" check in the Lunaris window; paid chapters are left out |
