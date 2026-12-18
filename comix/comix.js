@@ -1,8 +1,8 @@
 /// <reference path="../lunaris.d.ts" />
 // Comix, a React app on the same engine as MangaFire, but its API calls are signed per
-// request and the chapter answers come back encrypted. Search reads the page's own (plain)
-// list answer, details the JSON the title page embeds, chapters the rendered list, and
-// pages the image URLs the reader keeps in its React props.
+// request and their answers come back encoded. Search reads the rendered result rows,
+// details the JSON the title page embeds, chapters the rendered list, and pages the image
+// URLs the reader keeps in its React props.
 // After a few API calls with no mouse or keys, the site holds them behind a "security
 // check" until someone passes it, so every render() is a verify one: Lunaris shows the
 // window and the page's calls carry on once the user passes.
@@ -61,22 +61,21 @@ function until(cond, what) {
   });
 }
 
-/** The browse page's own answer for its result list. @param {typeof until} wait @param {number} page */
-async function listAnswer(wait, page) {
-  /** @type {{ url: string, text: string }[]} */
-  const responses = /** @type {any} */ (window).__lunaris.responses;
-  const res = await wait(
-    () =>
-      responses.find(
-        (r) =>
-          r.url.includes("/api/v1/manga?") &&
-          r.url.includes(`page=${page}&`) &&
-          // Asked for the security check; the site asks again once the user passes it.
-          !r.text.includes('"captcha_required"'),
-      ),
+/**
+ * The browse page's result rows. Its list answer arrives as binary now, which Lunaris doesn't
+ * keep, so this reads the rows the page draws from it. @param {typeof until} wait
+ */
+async function listRows(wait) {
+  await wait(
+    () => !document.querySelector(".ulist-loading") && document.querySelector(".lrow, .list-empty"),
     "the results",
   );
-  return res.text;
+  return [...document.querySelectorAll(".lrow")].map((row) => ({
+    title: row.querySelector(".lrow__title")?.textContent?.trim() ?? "",
+    href: row.querySelector(".lrow__title-link")?.getAttribute("href") ?? "",
+    cover: row.querySelector(".lrow__poster img")?.getAttribute("src") ?? "",
+    type: row.querySelector(".lrow__type")?.textContent?.trim().toLowerCase() ?? "",
+  }));
 }
 
 /**
@@ -196,23 +195,24 @@ const POPULAR = "sort=views_7d:desc";
  * @param {string} params @param {number} page @returns {Item[]}
  */
 function list(params, page) {
-  const text = render(`${BASE}/browse?${params}&page=${page}`, {
-    script: `(${listAnswer})(${until}, ${page})`,
-    verify: true,
-  });
-  /** @type {{ result?: { items: { title: string, url: string, type?: string, poster?: { medium?: string } }[] } }} */
-  const data = JSON.parse(text);
-  if (!data.result) throw new Error("Comix: the site's answer changed");
-  return data.result.items.map((m) => {
-    // Covers come as site paths ("/images/covers/…") now, sometimes as full URLs.
-    const cover = m.poster?.medium;
-    return {
-      title: m.title,
-      url: BASE + m.url,
-      cover: cover && !/^https?:/.test(cover) ? BASE + cover : cover,
-      kind: /** @type {Kind} */ (m.type),
-    };
-  });
+  /** @type {{ title: string, href: string, cover: string, type: string }[]} */
+  const rows = JSON.parse(
+    render(`${BASE}/browse?${params}&page=${page}`, {
+      script: `(${listRows})(${until})`,
+      verify: true,
+    }),
+  );
+  return rows
+    .filter((r) => r.href.startsWith("/title/"))
+    .map((r) => ({
+      title: r.title,
+      url: BASE + r.href,
+      // Covers come as site paths ("/images/covers/…"), sometimes as full URLs.
+      cover: r.cover && !/^https?:/.test(r.cover) ? BASE + r.cover : r.cover || undefined,
+      kind: ["manga", "manhwa", "manhua"].includes(r.type)
+        ? /** @type {Kind} */ (r.type)
+        : undefined,
+    }));
 }
 
 extension({
@@ -221,7 +221,7 @@ extension({
     name: "Comix",
     lang: "en",
     kinds: ["manga", "manhwa", "manhua"],
-    version: "1.4.1",
+    version: "1.4.2",
     api: 2,
     content: "mixed",
     site: BASE,
