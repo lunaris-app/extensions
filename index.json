@@ -297,10 +297,10 @@
       "manhua",
       "manga"
     ],
-    "version": "1.1.0",
+    "version": "1.2.0",
     "site": "https://vortexscans.org",
     "content": "sfw",
     "script": "vortexscans/vortexscans.js",
-    "sha256": "bf5d4faa5525ae164f52d424229e6cce9990821346dd3be0f31271ad340f757c"
+    "sha256": "ffd6d67a730296913dde30519b57a00f0687188726b897f34484d25cbb1d40eb"
   }
 ]
