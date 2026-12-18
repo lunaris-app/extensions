@@ -182,11 +182,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.3.0",
+    "version": "1.4.0",
     "site": "https://mangafire.to",
     "content": "mixed",
     "script": "mangafire/mangafire.js",
-    "sha256": "a01ac1cfec0bf7aa49d03af39202ea99764077b00e062ea46f317cb47520aaba"
+    "sha256": "13b080e83c580a6aa1cb645e51124c6d47bbdcf1df676900593888f5ad980b8c"
   },
   {
     "id": "mangak",

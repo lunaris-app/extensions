@@ -17,7 +17,7 @@ the project. Lunaris lists it under **Extensions > Available**, so there's nothi
 | KeroScans          | [keroscans.net](https://keroscans.net)                 | manga, manhwa, manhua | Locked chapters are left out                                                                        |
 | Madara Scans       | [madarascans.net](https://madarascans.net)             | manhwa, manhua, manga | Locked chapters are left out                                                                        |
 | MangaDex           | [mangadex.org](https://mangadex.org)                   | manga, manhwa, manhua | English only; chapters that only link out (MangaPlus) are left out                                  |
-| MangaFire          | [mangafire.to](https://mangafire.to)                   | manga, manhwa, manhua | Some adult titles                                                                                   |
+| MangaFire          | [mangafire.to](https://mangafire.to)                   | manga, manhwa, manhua | Some adult titles; English chapters only; uses `render` (API 2)                                     |
 | Mangak             | [mangak.io](https://mangak.io)                         | manga, manhwa, manhua | Some adult titles                                                                                   |
 | Mangakakalot       | [mangakakalot.art](https://www.mangakakalot.art)       | manga, manhwa, manhua | Same platform as MangaNato                                                                          |
 | MangaNato          | [manganato.gg](https://www.manganato.gg)               | manga, manhwa, manhua | Search may show a Cloudflare check; search returns one page of results                              |
