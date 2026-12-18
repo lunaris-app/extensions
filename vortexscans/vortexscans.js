@@ -1,6 +1,8 @@
 /// <reference path="../lunaris.d.ts" />
 // Vortex Scans, through the JSON API its own site uses (api.vortexscans.org). Title and
 // chapter URLs are the site's own, /series/<slug>[/<chapter>].
+// The API redirects to itself until the client keeps the cookie that redirect sets, which
+// fetch() can't, so calls go through render() (API 2), whose window keeps cookies.
 
 const BASE = "https://vortexscans.org";
 const API = "https://api.vortexscans.org/api";
@@ -8,9 +10,12 @@ const PER_PAGE = 20;
 
 /** @param {string} path */
 function get(path) {
-  const res = fetch(API + path);
-  if (res.status !== 200) throw new Error(`Vortex Scans: HTTP ${res.status}`);
-  return JSON.parse(res.text);
+  // Asking again from the loaded page, which has the cookie by then, gives the raw answer
+  // and its status, whatever the window shows for JSON.
+  const text = render(API + path, {
+    script: `fetch(location.href).then((r) => r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status)))`,
+  });
+  return JSON.parse(text);
 }
 
 /** @param {string} url */
@@ -46,8 +51,8 @@ extension({
     name: "Vortex Scans",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.1.0",
-    api: 1,
+    version: "1.2.0",
+    api: 2,
     content: "sfw",
     site: BASE,
   },
