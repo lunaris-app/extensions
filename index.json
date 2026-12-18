@@ -250,16 +250,16 @@
   },
   {
     "id": "niyaniya",
-    "name": "NiyaNiya",
+    "name": "Koakuma (NiyaNiya)",
     "lang": "en",
     "kinds": [
       "manga"
     ],
-    "version": "1.1.0",
-    "site": "https://niyaniya.moe",
+    "version": "2.0.0",
+    "site": "https://koakuma.moe",
     "content": "nsfw",
     "script": "niyaniya/niyaniya.js",
-    "sha256": "270c881eafc8705c65a68d449c680d255a20678915e3b58c1700b0874d2071b1"
+    "sha256": "f80574791ec08243ea906631063e38ea683f8ce25cb5b0b7613ec18d8092a117"
   },
   {
     "id": "omegascans",

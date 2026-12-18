@@ -1,140 +1,120 @@
 /// <reference path="../../sdk/lunaris.d.ts" />
-// NiyaNiya, a Schale Network site. Galleries are one chapter each. Its API
-// (api.schale.network) only answers the site's own pages, so every function opens a page
-// with render() and reads the page's answer. The images also need a token the site hands
-// out after a "verify you're human" check, so pages() renders with verify: the user passes
-// the check once in the window Lunaris shows, the site keeps the token in its storage, and
-// later reads reuse it until the site asks again. Its image server only answers the site's
-// pages too; Lunaris fetches those images from its window by itself.
+// Koakuma (koakuma.moe), formerly NiyaNiya: a server-rendered site. Its pages sit behind a
+// bot check (which a browser passes by itself) and an 18+ confirmation, and its reader also
+// behind a daily "verify you're human" check. Its API wants the same confirmation and leaves
+// out tags and images, so every function renders the site's own page with verify: when a
+// check is up, Lunaris shows the window for the user to pass it, and the site keeps the
+// result in the window's cookies for later calls. Galleries are one chapter each.
 
-const BASE = "https://niyaniya.moe";
+const BASE = "https://koakuma.moe";
 
 /** @param {string} url */
-function gallery(url) {
-  const m = url.match(/\/g\/(\d+)\/([0-9a-f]+)/);
-  if (!m) throw new Error(`NiyaNiya: not a gallery URL: ${url}`);
-  return { id: m[1], key: m[2] };
+function galleryId(url) {
+  // NiyaNiya's URLs carry a key after the id: /g/<id>/<key>.
+  const m = url.match(/\/g\/(\d+)/);
+  if (!m) throw new Error(`Koakuma: not a gallery URL: ${url}`);
+  return m[1];
 }
 
-// Runs inside the page (render's script), not in the extension.
+/** @param {string} src */
+const abs = (src) => (/^https?:/.test(src) ? src : BASE + src);
+
 /**
- * The page's own api.schale.network answer whose URL matches pattern, parsed. Waits on
- * the answers as they come instead of on timers, which fire about once a second in a
- * hidden window. ms 0 waits as long as render lets it (the user may be solving the check).
- * @param {string} pattern a RegExp source @param {number} ms
+ * Renders path once sel matches, which it only does past the site's checks.
+ * @param {string} path @param {string} sel
  */
-function answer(pattern, ms) {
-  /** @type {{ url: string, text: string }[]} */
-  const responses = /** @type {any} */ (window).__lunaris.responses;
-  const re = new RegExp(pattern);
-  return new Promise((resolve, reject) => {
-    const timer = ms
-      ? setTimeout(() => {
-          removeEventListener("lunaris:response", check);
-          reject(new Error("NiyaNiya: the site didn't answer"));
-        }, ms)
-      : 0;
-    const check = () => {
-      const res = responses.find((r) => re.test(r.url));
-      if (!res) return;
-      removeEventListener("lunaris:response", check);
-      clearTimeout(timer);
-      resolve(JSON.parse(res.text));
-    };
-    addEventListener("lunaris:response", check);
-    check();
+function page(path, sel) {
+  return html(render(BASE + path, { waitFor: sel, verify: true }));
+}
+
+/**
+ * Page n of a list's gallery cards, or none past its last page.
+ * @param {string} path the list, with its query @param {number} n @returns {Item[]}
+ */
+function cards(path, n) {
+  const doc = page(
+    `${path}${path.includes("?") ? "&" : "?"}page=${n}`,
+    "[data-gallery-card], [data-list-state]",
+  );
+  // Past the last page the site shows the last one again; its pager says which it is.
+  const current = doc
+    .querySelectorAll('nav [aria-current="page"]')
+    .map((e) => Number(e.text()))
+    .find((x) => x > 0);
+  if ((current ?? 1) !== n) return [];
+  return doc.querySelectorAll("[data-gallery-card]").flatMap((card) => {
+    const a = card.querySelector('h2 a[href^="/g/"]');
+    if (!a) return [];
+    const cover = card.querySelector("figure img")?.attr("src");
+    return [
+      {
+        title: a.attr("title") || a.text(),
+        url: BASE + a.attr("href"),
+        cover: cover ? abs(cover) : undefined,
+      },
+    ];
   });
 }
 
-/**
- * Opens path on the site and returns its API answer matching pattern.
- * @param {string} path @param {RegExp} pattern @param {boolean} [verify] the page needs the check
- */
-function load(path, pattern, verify = false) {
-  const script = `(${answer})(${JSON.stringify(pattern.source)}, ${verify ? 0 : 20000})`;
-  return JSON.parse(render(BASE + path, { script, verify }));
-}
-
-/**
- * A page of galleries from one of the site's lists, as search results.
- * @param {string} path the list's page @param {string} api the API path that page reads
- * @param {number} page @param {string} [query]
- */
-function galleries(path, api, page, query = "") {
-  const params = [query && `s=${encodeURIComponent(query)}`, page > 1 && `page=${page}`].filter(
-    Boolean,
-  );
-  // The page also loads the next page ahead, so match this page's answer only.
-  const answer = new RegExp(
-    page > 1 ? `${api}\\?.*\\bpage=${page}(&|$)` : `${api}(\\?(?!.*\\bpage=)|$)`,
-  );
-  /** @type {{ entries?: { id: number, key: string, title: string, thumbnail?: { path: string } }[] }} */
-  const data = load(`${path}?${params.join("&")}`, answer);
-  return (data.entries ?? []).map((g) => ({
-    title: g.title,
-    url: `${BASE}/g/${g.id}/${g.key}`,
-    cover: g.thumbnail?.path,
-  }));
-}
-
-/** Schale's tag groups (namespace numbers) that read as tags. */
-const TAG_GROUPS = [0, 3, 8, 9, 10, 12];
+/** Tag namespaces that read as tags; artists and groups are credits. */
+const TAGS = ["tag", "parody", "female", "male", "mixed", "other"];
 
 extension({
   info: {
     id: "niyaniya",
-    name: "NiyaNiya",
+    name: "Koakuma (NiyaNiya)",
     lang: "en",
     kinds: ["manga"],
-    version: "1.1.0",
+    version: "2.0.0",
     api: 2,
     content: "nsfw",
     site: BASE,
   },
 
   search(query, page) {
-    return galleries("/browse", "/books", page, query.trim());
+    const q = query.trim();
+    return cards(q ? `/browse?q=${encodeURIComponent(q)}` : "/browse", page);
   },
 
   popular(page) {
-    // shortcut: the API keeps 1000 titles (25 pages of 40) and answers past them with an
-    // error the page can't read, so stop at 25; read the end from the answer if it changes
-    return page > 25 ? [] : galleries("/popular", "/books/popular", page);
+    return cards("/popular", page);
   },
 
+  // With no search the site lists the newest galleries.
   latest(page) {
-    // With no search the site lists the newest galleries.
-    return galleries("/browse", "/books", page);
+    return cards("/browse", page);
   },
 
   chapters(url) {
-    const { id, key } = gallery(url);
-    return [{ title: "Chapter 1", url: `${BASE}/g/${id}/${key}/read/1` }];
+    return [{ title: "Chapter 1", url: `${BASE}/g/${galleryId(url)}/read/1` }];
   },
 
   details(url) {
-    const { id, key } = gallery(url);
-    /** @type {{ tags?: { namespace?: number, name: string }[], statistic?: { favorites?: number } }} */
-    const g = load(`/g/${id}/${key}`, new RegExp(`/books/detail/${id}/${key}$`));
-    /** @param {number} ns */
+    const doc = page(`/g/${galleryId(url)}`, "#gallery-title");
+    /** @param {string} ns */
     const names = (ns) =>
-      (g.tags ?? []).filter((t) => (t.namespace ?? 0) === ns).map((t) => t.name);
-    const artists = names(1).join(", ");
+      doc
+        .querySelectorAll(`ul[data-namespace="${ns}"] li a`)
+        .map((a) => (a.querySelector("span") ?? a).text());
+    const artists = names("artist").join(", ");
+    const favorites = Number(doc.querySelector('[data-stat="favorites"]')?.attr("title"));
     return {
-      tags: TAG_GROUPS.flatMap(names),
-      author: names(2).join(", ") || artists,
+      tags: TAGS.flatMap(names),
+      author: names("group").join(", ") || artists,
       artist: artists,
-      bookmarks: g.statistic?.favorites,
+      altTitles: doc.querySelectorAll("#gallery-title + [lang]").map((e) => e.text()),
+      bookmarks: Number.isFinite(favorites) ? favorites : undefined,
     };
   },
 
   pages(url) {
-    const { id, key } = gallery(url);
-    // The reader asks the site for the images with the check's token; the window shows the
-    // check if the site wants it.
-    /** @type {{ base: string, entries: { path: string }[] }} */
-    const data = load(`/g/${id}/${key}/read/1`, new RegExp(`/books/data/${id}/${key}/`), true);
-    if (!data.entries?.length) throw new Error("NiyaNiya: this gallery has no pages");
-    return data.entries.map((e) => data.base + e.path);
+    // The reader lists every page with its image, then shows them as the user scrolls.
+    const images = page(`/g/${galleryId(url)}/read/1`, "[data-reader-preview][data-src]")
+      .querySelectorAll("[data-reader-preview]")
+      .map((p) => p.attr("data-src"))
+      .filter(Boolean)
+      .map(abs);
+    if (!images.length) throw new Error("Koakuma: this gallery has no pages");
+    return images;
   },
 });
