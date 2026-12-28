@@ -3,6 +3,7 @@
 // chapter URLs are the site's own, /series/<slug>[/<chapter>].
 // The API redirects to itself until the client keeps the cookie that redirect sets, which
 // fetch() can't, so calls go through render() (API 2), whose window keeps cookies.
+// Its chapter call only says "Open this chapter on the website", so pages come from there.
 
 const BASE = "https://vortexscans.org";
 const API = "https://api.vortexscans.org/api";
@@ -51,7 +52,7 @@ extension({
     name: "Vortex Scans",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.2.0",
+    version: "1.2.1",
     api: 2,
     content: "sfw",
     site: BASE,
@@ -115,18 +116,14 @@ extension({
   },
 
   pages(url) {
-    const { series, chapter } = slugsOf(url);
-    if (!chapter) throw new Error(`Vortex Scans: not a chapter URL: ${url}`);
-    /** @type {{ chapter: { isLocked?: boolean, images?: { url: string, order: number }[] } }} */
-    const res = get(
-      `/chapter?mangaslug=${encodeURIComponent(series)}&chapterslug=${encodeURIComponent(chapter)}`,
-    );
-    const images = [...(res.chapter.images ?? [])].sort((a, b) => a.order - b.order);
-    if (!images.length)
-      throw new Error(
-        `Vortex Scans: ${res.chapter.isLocked ? "this chapter is locked" : "this chapter has no pages"}`,
-      );
-    // The API sometimes doubles the slash after the host.
-    return images.map((i) => i.url.replace(/^(https?:\/\/[^/]+)\/+/, "$1/"));
+    if (!slugsOf(url).chapter) throw new Error(`Vortex Scans: not a chapter URL: ${url}`);
+    const res = fetch(url);
+    if (res.status !== 200) throw new Error(`Vortex Scans: HTTP ${res.status}`);
+    const images = html(res.text)
+      .select("figure.image-container img")
+      .map((i) => i.attr("src"));
+    if (!images.length) throw new Error("Vortex Scans: this chapter is locked or has no pages");
+    // The site sometimes doubles the slash after the host.
+    return images.map((src) => src.replace(/^(https?:\/\/[^/]+)\/+/, "$1/"));
   },
 });
