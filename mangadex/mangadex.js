@@ -10,7 +10,9 @@ const POPULAR = "order[followedCount]=desc";
 
 /** @param {string} path */
 function get(path) {
-  const res = fetch(API + path);
+  // The API sends browser user agents, which Lunaris uses by default, to a bot check and
+  // asks everything else to go by its own name.
+  const res = fetch(API + path, { headers: { "User-Agent": "Lunaris" } });
   if (res.status !== 200) throw new Error(`MangaDex: HTTP ${res.status}`);
   return JSON.parse(res.text);
 }
@@ -70,7 +72,7 @@ extension({
     name: "MangaDex",
     lang: "en",
     kinds: ["manga", "manhwa", "manhua"],
-    version: "1.2.0",
+    version: "1.2.1",
     api: 1,
     content: "mixed",
     site: "https://mangadex.org",

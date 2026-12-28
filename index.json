@@ -167,11 +167,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.2.0",
+    "version": "1.2.1",
     "site": "https://mangadex.org",
     "content": "mixed",
     "script": "mangadex/mangadex.js",
-    "sha256": "4f99b0dd20e31499907775a7e799ce948c967da6fe907a0adaf34c468e1ebda4"
+    "sha256": "7b6c6f1c09daf5fddccadb86d744cf1d857eb0c497ddd236cbc8bc4bfd91d599"
   },
   {
     "id": "mangafire",
