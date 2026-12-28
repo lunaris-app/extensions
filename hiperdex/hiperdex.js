@@ -4,9 +4,30 @@
 
 const BASE = "https://hiperdex.com";
 
-/** @param {string} path @param {string} waitFor a selector that's there once the page has its content */
-function page(path, waitFor) {
-  return html(render(BASE + path, { waitFor }));
+/**
+ * Runs inside the page (render's script): its HTML once sel matches. The site draws nothing
+ * until it has asked whether it's down for maintenance, which it only does while visible, so
+ * this tells it that it is; Lunaris renders in a hidden window.
+ * @param {string} sel
+ */
+async function loaded(sel) {
+  const end = Date.now() + 25000;
+  while (!document.querySelector(sel)) {
+    if (document.querySelector("[data-maintenance-notice]"))
+      throw new Error("HiperDEX is down for maintenance");
+    if (Date.now() > end) throw new Error("HiperDEX: the page didn't load");
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    // Only for that event: Lunaris keeps the page's animations going by the real value.
+    Reflect.deleteProperty(document, "visibilityState");
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return document.documentElement.outerHTML;
+}
+
+/** @param {string} path @param {string} sel a selector that's there once the page has its content */
+function page(path, sel) {
+  return html(render(BASE + path, { script: `(${loaded})(${JSON.stringify(sel)})` }));
 }
 
 /** @param {string} url */
@@ -53,7 +74,7 @@ extension({
     name: "HiperDEX",
     lang: "en",
     kinds: ["manhwa", "manhua", "manga"],
-    version: "1.2.0",
+    version: "1.2.1",
     api: 2,
     content: "nsfw",
     site: BASE,
