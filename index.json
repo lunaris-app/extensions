@@ -122,11 +122,11 @@
       "manhua",
       "manga"
     ],
-    "version": "1.2.0",
+    "version": "1.2.1",
     "site": "https://hiperdex.com",
     "content": "nsfw",
     "script": "hiperdex/hiperdex.js",
-    "sha256": "caf1c9176e8ff092b008b990f766d05423b615c25d1d64c8e261f25fda89fc57"
+    "sha256": "4388fee55c2312b112e8a1dc2b9573291f5eefc370078a9deb85d19f816e5874"
   },
   {
     "id": "keroscans",
@@ -167,11 +167,11 @@
       "manhwa",
       "manhua"
     ],
-    "version": "1.2.0",
+    "version": "1.2.1",
     "site": "https://mangadex.org",
     "content": "mixed",
     "script": "mangadex/mangadex.js",
-    "sha256": "4f99b0dd20e31499907775a7e799ce948c967da6fe907a0adaf34c468e1ebda4"
+    "sha256": "7b6c6f1c09daf5fddccadb86d744cf1d857eb0c497ddd236cbc8bc4bfd91d599"
   },
   {
     "id": "mangafire",
@@ -297,10 +297,10 @@
       "manhua",
       "manga"
     ],
-    "version": "1.2.0",
+    "version": "1.2.1",
     "site": "https://vortexscans.org",
     "content": "sfw",
     "script": "vortexscans/vortexscans.js",
-    "sha256": "ffd6d67a730296913dde30519b57a00f0687188726b897f34484d25cbb1d40eb"
+    "sha256": "4c56028fccfba2399a45a622f628302fb08822b7654f691311ee13ac874fa934"
   }
 ]
